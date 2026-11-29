@@ -379,6 +379,9 @@ namespace OmenMon.AppGui {
             // Restore the default button look
             this.BtnFanSet.Checked = false;
 
+            // Keep timer active only when needed
+            Context.SyncTimerState();
+
         }
 
         // Handles the help button being clicked
@@ -523,6 +526,9 @@ namespace OmenMon.AppGui {
             // Update everything
             if(this.Visible)
                 UpdateAll();
+
+            // Enable/disable timer based on form visibility and active background features
+            Context.SyncTimerState();
 
         }
 #endregion

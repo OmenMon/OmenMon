@@ -97,13 +97,14 @@ namespace OmenMon.AppGui {
                 // it's a tie between AntiAliasGridFit or SingleBitPerPixelGridFit
 
                 // Render either the cool or warm gradient as a background, if requested
-                if(this.IsDynamicBackground)
+                if(this.IsDynamicBackground) {
+                    using LinearGradientBrush brush = new LinearGradientBrush(
+                        this.Box, // The entire drawing surface
+                        Color.FromArgb(this.Background == BackgroundType.Cool ? Config.GuiColorCoolDark : Config.GuiColorWarmDark),
+                        Color.FromArgb(this.Background == BackgroundType.Cool ? Config.GuiColorCoolLite : Config.GuiColorWarmLite),
+                        this.Background == BackgroundType.Cool ? LinearGradientMode.Vertical : LinearGradientMode.Horizontal);
                     Canvas.FillPolygon(
-                        new LinearGradientBrush(
-                            this.Box, // The entire drawing surface
-                            Color.FromArgb(this.Background == BackgroundType.Cool ? Config.GuiColorCoolDark : Config.GuiColorWarmDark),
-                            Color.FromArgb(this.Background == BackgroundType.Cool ? Config.GuiColorCoolLite : Config.GuiColorWarmLite),
-                            this.Background == BackgroundType.Cool ? LinearGradientMode.Vertical : LinearGradientMode.Horizontal),
+                        brush,
                         new Point[] { // The shape of a diamond
                             new Point(Size.Width / 2, 0),
                             new Point(Size.Width, Size.Height / 2),
@@ -111,6 +112,7 @@ namespace OmenMon.AppGui {
                             new Point(0, Size.Height / 2),
                             new Point(Size.Width / 2, 0)
                         });
+                }
 
                 // Otherwise still have to draw something, or the background
                 // will remain all black until the next update (GDI bug?)
@@ -214,6 +216,7 @@ namespace OmenMon.AppGui {
         public void SetTextFormat() {
 
             // Retrieve the custom font loaded from a resource
+            this.TextFont?.Dispose();
             this.TextFont = new Font(
                 GdiFont.Get(0),
                 (int) Math.Round(Config.GuiDynamicIconFontSizeRatio * Size.Width),
@@ -221,6 +224,7 @@ namespace OmenMon.AppGui {
                 GraphicsUnit.Pixel);
 
             // Set up the text alignment so that the text is centered
+            this.TextFormat?.Dispose();
             this.TextFormat = new StringFormat(StringFormatFlags.FitBlackBox | StringFormatFlags.NoClip | StringFormatFlags.NoWrap);
             this.TextFormat.Alignment = StringAlignment.Center;
             this.TextFormat.LineAlignment = StringAlignment.Center;
@@ -259,9 +263,12 @@ namespace OmenMon.AppGui {
                 Canvas.FillPath(Brushes.White, CanvasPath);
 
                 // Update the icon now that it is ready
-                User32.DestroyIcon(this.LastHandle);
+                IntPtr prevHandle = this.LastHandle;
                 this.LastHandle = NewIcon.GetHicon();
                 this.Context.Notification.Icon = System.Drawing.Icon.FromHandle(this.LastHandle);
+                if(prevHandle != IntPtr.Zero)
+                    User32.DestroyIcon(prevHandle);
+                this.LastMessage = message;
 
                 // Note: freeing the allocated memory with User32.DestroyIcon() here also
                 // causes the icon to vanish should the notification text be updated

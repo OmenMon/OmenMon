@@ -3,6 +3,7 @@
      //  https://omenmon.github.io/
 
 using System;
+using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using OmenMon.Hardware.Bios;
@@ -44,6 +45,9 @@ namespace OmenMon.AppGui {
         // Stores the system timer
         private System.Windows.Forms.Timer Timer;
 
+        // UI thread synchronization context for safe timer toggling from worker threads
+        private SynchronizationContext UiSyncContext;
+
         // Stores the number of ticks elapsed since
         // the last update of a particular category
         internal int UpdateIconTick;
@@ -58,6 +62,8 @@ namespace OmenMon.AppGui {
             // Retain the context for future use
             if(Context == null)
                 Context = this;
+
+            this.UiSyncContext = SynchronizationContext.Current;
 
             // Initialize the component model container
             this.Components = new System.ComponentModel.Container();
@@ -84,6 +90,7 @@ namespace OmenMon.AppGui {
             this.Notification.ContextMenuStrip.Closing += Menu.EventClosing;
             this.Notification.ContextMenuStrip.ItemClicked += Menu.EventItemClicked;
             this.Notification.ContextMenuStrip.Opening += Menu.EventOpening;
+            this.Notification.BalloonTipClicked += Menu.EventActionShowFormMain;
             this.Notification.MouseClick += EventIconMouseClick;
 
             // Add a filter to intercept any custom messages
@@ -95,11 +102,11 @@ namespace OmenMon.AppGui {
             if(Config.FanProgramSuspend)
                 Gui.RegisterSuspendResumeNotification(this.Op.SuspendResumeCallback);
 
-            // Set up the timer
+            // Set up the timer (only enabled when periodic updates are needed)
             this.Timer = new System.Windows.Forms.Timer(Components);
             this.Timer.Interval = Config.GuiTimerInterval;
             this.Timer.Tick += EventTimerTick;
-            this.Timer.Enabled = true;
+            SyncTimerState();
 
             // Show the main form if requested by the environment variable
             if(Environment.GetEnvironmentVariable(Config.EnvVarSelfName) != null
@@ -218,7 +225,6 @@ namespace OmenMon.AppGui {
                 // Populate the data from the parameters
                 this.Notification.BalloonTipIcon = icon;
                 this.Notification.BalloonTipText = message;
-                this.Notification.BalloonTipClicked += Menu.EventActionShowFormMain;
 
                 // Also change the title if passed as a parameter
                 if(title != null)
@@ -271,6 +277,28 @@ namespace OmenMon.AppGui {
 
         }
 #endregion
+
+        // Enables the background timer only when periodic updates are actually needed
+        public void SyncTimerState() {
+            if(this.Timer == null)
+                return;
+
+            bool needsTimer =
+                (this.FormMain != null && this.FormMain.Visible)
+                || (this.Icon != null && this.Icon.IsDynamic)
+                || (this.Op != null && this.Op.Program.IsEnabled && !this.Op.Program.IsSuspended)
+                || Config.FanCountdownExtendAlways;
+
+            this.Timer.Enabled = needsTimer;
+        }
+
+        // Thread-safe wrapper for SyncTimerState
+        public void PostSyncTimerState() {
+            if(this.UiSyncContext != null)
+                this.UiSyncContext.Post(_ => SyncTimerState(), null);
+            else
+                SyncTimerState();
+        }
 
         // Performs update operations as scheduled
         // This method is called periodically by a timer event

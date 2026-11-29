@@ -210,6 +210,24 @@ namespace OmenMon.Hardware.Platform {
 
         // Updates the temperature readings
         public void UpdateTemperature(bool onlyUsed = false) {
+            bool needsEc = false;
+            for(int i = 0; i < Temperature.Length; i++) {
+                if((!onlyUsed || this.TemperatureUse[i])
+                    && this.Temperature[i].GetLinkType() == PlatformData.LinkType.EmbeddedController) {
+                    needsEc = true;
+                    break;
+                }
+            }
+
+            if(needsEc && Hw.Ec != null && Hw.Ec.IsInitialized) {
+                // Hold the EC mutex once across the whole batch to reduce lock thrashing
+                Hw.EcExec(_ => UpdateTemperatureItems(onlyUsed), Hw.Ec);
+            } else {
+                UpdateTemperatureItems(onlyUsed);
+            }
+        }
+
+        private void UpdateTemperatureItems(bool onlyUsed) {
             for(int i = 0; i < Temperature.Length; i++)
                 if(!onlyUsed || this.TemperatureUse[i])
                     this.Temperature[i].Update();

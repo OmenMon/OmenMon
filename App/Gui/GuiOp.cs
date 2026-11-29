@@ -78,6 +78,9 @@ namespace OmenMon.AppGui {
             if(Context.FormMain != null && Context.FormMain.Visible)
                 Context.FormMain.UpdateFanCtl();
 
+            // Synchronize timer state on the UI thread after background AutoConfig completes
+            Context.PostSyncTimerState();
+
         }
 
         // Starts the automatic configuration in another thread
@@ -189,6 +192,8 @@ namespace OmenMon.AppGui {
                                 Config.Locale.Get(Config.L_PROG) + ": " + this.Program.GetName()
                                 : Config.Locale.Get(Config.L_PROG + "End"));
 
+                    Context.SyncTimerState();
+
                 }
 
             // If Omen key action is set
@@ -243,17 +248,21 @@ namespace OmenMon.AppGui {
         public uint SuspendResumeCallback(IntPtr context, uint type, IntPtr setting) {
 
             // System is resuming from suspend
-            if(type == PowrProf.PBT_APMRESUMEAUTOMATIC)
+            if(type == PowrProf.PBT_APMRESUMEAUTOMATIC) {
 
                 // Resume the fan program
                 this.Program.Resume();
+                Context.PostSyncTimerState();
 
             // System is about to be suspended
             // and a fan program is running
-            else if(type == PowrProf.PBT_APMSUSPEND)
+            } else if(type == PowrProf.PBT_APMSUSPEND) {
 
                 // Suspend the fan program
                 this.Program.Suspend();
+                Context.PostSyncTimerState();
+
+            }
 
             return 0;
 

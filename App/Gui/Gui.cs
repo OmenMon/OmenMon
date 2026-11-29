@@ -151,10 +151,6 @@ namespace OmenMon.AppGui {
             Recipient.Callback = RegistrationCallback;
             Recipient.Context = IntPtr.Zero;
 
-            // Obtain a pointer to the recipient structure
-            IntPtr RecipientPtr = Marshal.AllocHGlobal(Marshal.SizeOf(Recipient));
-            Marshal.StructureToPtr(Recipient, RecipientPtr, false);
-
             // Register for power suspend and resume notifications
             return PowrProf.PowerRegisterSuspendResumeNotification(
                 PowrProf.DEVICE_NOTIFY_CALLBACK,
