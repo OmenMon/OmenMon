@@ -174,6 +174,8 @@ namespace OmenMon.Hardware.Platform {
         // Sets the GPU power (Custom TGP & PPAB)
         public void SetGpuPower(BiosData.GpuPowerData value) {
             Hw.BiosSetStruct(Hw.Bios.SetGpuPower, value);
+            // Invalidate cached GPU power data so subsequent checks read fresh state
+            this.GpuPower = null;
         }
 
         // Queries the Processing Power AI Boost state

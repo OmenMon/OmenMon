@@ -138,28 +138,26 @@ namespace OmenMon.Hardware.Bios {
                     }
 
                     // Prepare the method parameters
-                    CimMethodParametersCollection methodParams = new();
-                    methodParams.Add(CimMethodParameter.Create("InData", input, CimType.Instance, CimFlags.In));
+                    using(CimMethodParametersCollection methodParams = new()) {
+                        methodParams.Add(CimMethodParameter.Create("InData", input, CimType.Instance, CimFlags.In));
 
-                    // Call the pertinent method depending on the data size
-                    CimMethodResult result = this.session.InvokeMethod(
-                        this.biosMethods, BIOS_METHOD + Convert.ToString(outDataSize), methodParams);
+                        // Call the pertinent method depending on the data size
+                        using(CimMethodResult result = this.session.InvokeMethod(
+                            this.biosMethods, BIOS_METHOD + Convert.ToString(outDataSize), methodParams)) {
 
-                    // Retrieve the resulting data
-                    using(CimInstance resultData = result.OutParameters["OutData"].Value as CimInstance) {
+                            // Retrieve the resulting data
+                            using(CimInstance resultData = result.OutParameters["OutData"].Value as CimInstance) {
 
-                        // Clean up
-                        input.Dispose();
-                        methodParams.Dispose();
-                        result.Dispose();
+                                // Populate the output data variable
+                                if(outDataSize != 0)
+                                    outData = resultData.CimInstanceProperties["Data"].Value as byte[];
 
-                        // Populate the output data variable
-                        if(outDataSize != 0)
-                            outData = resultData.CimInstanceProperties["Data"].Value as byte[];
+                                // Return the status code
+                                return Convert.ToInt32(resultData.CimInstanceProperties[BIOS_RETURN_CODE_FIELD].Value);
 
-                        // Return the status code
-                        return Convert.ToInt32(resultData.CimInstanceProperties[BIOS_RETURN_CODE_FIELD].Value);
+                            }
 
+                        }
                     }
 
                 }

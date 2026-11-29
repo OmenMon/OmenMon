@@ -408,16 +408,16 @@ namespace OmenMon.Hardware.Platform {
             BiosData.GpuPowerData? power = null) {
 
             // Set the default GPU power data if empty
-            if(power == null)
-                power = this.GpuPowerData;
+            BiosData.GpuPowerData target = power ?? this.GpuPowerData;
+            BiosData.GpuPowerData current = forceUpdate ? default(BiosData.GpuPowerData) : this.Platform.System.GetGpuPower();
 
             // Skip if the settings are the same already, unless forced not to
             if(forceUpdate
-                || this.Platform.System.GetGpuCustomTgp() != this.GpuPowerData.CustomTgp
-                || this.Platform.System.GetGpuPpab() != this.GpuPowerData.Ppab)
+                || current.CustomTgp != target.CustomTgp
+                || current.Ppab != target.Ppab)
 
                 // Set the GPU power
-                this.Platform.System.SetGpuPower((BiosData.GpuPowerData) power);
+                this.Platform.System.SetGpuPower(target);
 
         }
 

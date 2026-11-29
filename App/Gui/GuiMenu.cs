@@ -219,6 +219,9 @@ namespace OmenMon.AppGui {
             // Update the menu section
             UpdateFan();
 
+            // Keep timer active only when needed
+            Context.SyncTimerState();
+
         }
 
         // Toggles the fan on and off entirely
@@ -233,6 +236,9 @@ namespace OmenMon.AppGui {
 
             // Update the menu section
             UpdateFan();
+
+            // Keep timer active only when needed
+            Context.SyncTimerState();
 
         }
 
@@ -297,6 +303,9 @@ namespace OmenMon.AppGui {
 
             // Update the menu section
             UpdateFan();
+
+            // Keep timer active only when needed
+            Context.SyncTimerState();
 
         }
 
@@ -418,6 +427,9 @@ namespace OmenMon.AppGui {
             // so that it is disabled if the icon is static
             ((ToolStripDropDownItem) ((ToolStripItem) sender).OwnerItem)
                 .DropDownItems[I_SET_ICON_DYN_BG].Enabled = Context.Icon.IsDynamic;
+
+            // Keep timer active only when needed
+            Context.SyncTimerState();
 
         }
 

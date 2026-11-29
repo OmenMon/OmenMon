@@ -3,6 +3,7 @@
      //  https://omenmon.github.io/
 
 using System;
+using System.Threading;
 using OmenMon.Driver;
 using OmenMon.Library;
 
@@ -179,27 +180,24 @@ namespace OmenMon.Hardware.Ec {
                 if(((byte) status & value) == 0)
                     return true;
 
-                // Alternatively, a much less legible one-liner:
-                // if(((byte) status & (isSet ? (byte) ~value : value)) == 0)
-                //     return true;
-
-                // Also in the updated version:
-                // Thread.Sleep(1); // using System.Threading;
+                // Brief yield so the EC is not starved by tight port polling
+                if(i >= 4)
+                    Thread.Sleep(1);
+                else
+                    Thread.SpinWait(50);
             }
             return false;
         }
 
         // Waits for a read operation
         protected bool WaitRead() {
-            if(WaitReadFailCount > Config.EcFailLimit) {
-                return true;
-            } else if(Wait(Status.OutFull, true)) {
+            if(Wait(Status.OutFull, true)) {
                 WaitReadFailCount = 0;
                 return true;
-            } else {
-                WaitReadFailCount++;
-                return false;
             }
+            if(WaitReadFailCount < Config.EcFailLimit)
+                WaitReadFailCount++;
+            return false;
         }
 
         // Waits for a write operation
