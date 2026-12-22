@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OmenMon.WinUI.Pages.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel Style="{StaticResource PageStack}">
+
+            <StackPanel Spacing="2">
+                <TextBlock Text="Dashboard" Style="{StaticResource PageTitle}" />
+                <TextBlock x:Name="Subtitle" Style="{StaticResource PageSubtitle}" Text="Reading sensors…" />
+            </StackPanel>
+
+            <InfoBar x:Name="GameBar" Severity="Informational" IsClosable="False" IsOpen="False" Title="Profile" />
+            <InfoBar x:Name="EcBar" Severity="Warning" IsClosable="True" IsOpen="False"
+                     Title="Embedded controller unavailable"
+                     Message="Temperatures and fan speeds need the PawnIO driver. Install it from pawnio.eu and restart OmenMon." />
+
+            <!-- Headline numbers -->
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Hottest sensor" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="MaxTemp" Text="--" Style="{StaticResource BigFigure}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="CPU fan" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="Fan0Speed" Text="--" Style="{StaticResource BigFigure}" />
+                        <ProgressBar x:Name="Fan0Rate" Maximum="100" Margin="0,6,0,0" />
+                        <TextBlock x:Name="Fan0Level" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="GPU fan" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="Fan1Speed" Text="--" Style="{StaticResource BigFigure}" />
+                        <ProgressBar x:Name="Fan1Rate" Maximum="100" Margin="0,6,0,0" />
+                        <TextBlock x:Name="Fan1Level" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Fan control" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="ControlState" Text="--" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="ControlDetail" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Power draw -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnSpacing="16" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.4*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.ColumnSpan="5" Text="Power draw" Style="{StaticResource CardTitle}" Margin="0" />
+                    <StackPanel Grid.Row="1" Spacing="2">
+                        <TextBlock x:Name="PowerSource" Text="Now" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="PowerNow" Text="--" Style="{StaticResource BigFigure}" />
+                        <TextBlock x:Name="PowerParts" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Last hour" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="EnergyHour" Text="--" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="EnergyHourDetail" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="2">
+                        <TextBlock Text="Last 24 hours" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="EnergyDay" Text="--" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="EnergyDayDetail" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="3" Spacing="2">
+                        <TextBlock Text="Last 7 days" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="EnergyWeek" Text="--" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="EnergyWeekDetail" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="4" Spacing="2">
+                        <TextBlock Text="Last 30 days" Style="{StaticResource Caption}" />
+                        <TextBlock x:Name="EnergyMonth" Text="--" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock x:Name="EnergyMonthDetail" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Fan control -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Fan control" Style="{StaticResource CardTitle}" Margin="0" />
+
+                    <SelectorBar x:Name="ModeSelector" SelectionChanged="OnModeSelected">
+                        <SelectorBarItem Text="Automatic" Tag="Auto" />
+                        <SelectorBarItem Text="Fan program" Tag="Program" />
+                        <SelectorBarItem Text="Constant speed" Tag="Constant" />
+                        <SelectorBarItem Text="Maximum" Tag="Max" />
+                        <SelectorBarItem Text="Off" Tag="Off" />
+                    </SelectorBar>
+
+                    <!-- Automatic -->
+                    <StackPanel x:Name="AutoPanel" Spacing="8">
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                   Text="The BIOS controls the fans. The thermal policy decides how aggressive it is." />
+                        <RadioButtons x:Name="ThermalMode" MaxColumns="3">
+                            <RadioButton Content="Default" Tag="Default" />
+                            <RadioButton Content="Performance" Tag="Performance" />
+                            <RadioButton Content="Cool" Tag="Cool" />
+                        </RadioButtons>
+                    </StackPanel>
+
+                    <!-- Program -->
+                    <StackPanel x:Name="ProgramPanel" Spacing="8" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                   Text="OmenMon sets the fan speed from a temperature curve. Edit curves on the Fan programs page." />
+                        <ComboBox x:Name="ProgramPicker" MinWidth="240" PlaceholderText="Choose a fan program" />
+                    </StackPanel>
+
+                    <!-- Constant -->
+                    <Grid x:Name="ConstantPanel" ColumnSpacing="24" RowSpacing="4" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.ColumnSpan="3" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Fixed speed for each fan. The leftmost position turns that fan off; at least one fan has to keep spinning." />
+                        <TextBlock Grid.Row="1" Text="CPU fan" VerticalAlignment="Center" />
+                        <Slider x:Name="CpuLevel" Grid.Row="1" Grid.Column="1" StepFrequency="1" ValueChanged="OnLevelChanged" />
+                        <TextBlock x:Name="CpuLevelText" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="2" Text="GPU fan" VerticalAlignment="Center" />
+                        <Slider x:Name="GpuLevel" Grid.Row="2" Grid.Column="1" StepFrequency="1" ValueChanged="OnLevelChanged" />
+                        <TextBlock x:Name="GpuLevelText" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <TextBlock x:Name="MaxPanel" Visibility="Collapsed" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                               Text="Both fans at full speed until you pick another option. Loud, but the coolest." />
+                    <TextBlock x:Name="OffPanel" Visibility="Collapsed" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                               Text="Stops the fans. Only for short periods at low load: watch the temperatures." />
+
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="ApplyButton" Content="Apply" Style="{StaticResource AccentButtonStyle}" Click="OnApply" MinWidth="120" />
+                        <TextBlock x:Name="ApplyStatus" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Temperatures -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Temperature sensors" Style="{StaticResource CardTitle}" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,-6,0,12"
+                               Text="Ticked sensors count towards the hottest reading that drives fan programs and the tray icon." />
+                    <VariableSizedWrapGrid x:Name="SensorGrid" Orientation="Horizontal" ItemWidth="168" ItemHeight="96" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OmenMon.WinUI.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tk="using:CommunityToolkit.WinUI.Controls">
+
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel Style="{StaticResource PageStack}" Spacing="4">
+
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0,0,0,12" />
+
+            <TextBlock Text="Startup" Style="{StaticResource SectionHeader}" />
+            <tk:SettingsCard Header="Start with Windows" Description="Start in the tray at sign-in, without a UAC prompt (uses a scheduled task)">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7E8;" /></tk:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="StartupSwitch" Toggled="OnStartupToggled" />
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Apply settings on startup" Description="Restore the default fan program, GPU power and colours when the app starts">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE777;" /></tk:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="AutoConfigSwitch" Toggled="OnChanged" />
+            </tk:SettingsCard>
+
+            <TextBlock Text="Omen key" Style="{StaticResource SectionHeader}" />
+            <tk:SettingsExpander x:Name="KeyExpander" Header="Use the Omen key with this app" Description="Stops the key from opening OMEN Gaming Hub">
+                <tk:SettingsExpander.HeaderIcon><FontIcon Glyph="&#xE765;" /></tk:SettingsExpander.HeaderIcon>
+                <ToggleSwitch x:Name="KeySwitch" Toggled="OnKeyToggled" />
+                <tk:SettingsExpander.Items>
+                    <tk:SettingsCard Header="Pressing the key">
+                        <ComboBox x:Name="KeyAction" MinWidth="240" SelectionChanged="OnChanged">
+                            <ComboBoxItem Content="Shows or hides the window" />
+                            <ComboBoxItem Content="Switches fan program" />
+                            <ComboBoxItem Content="Runs a custom command" />
+                        </ComboBox>
+                    </tk:SettingsCard>
+                    <tk:SettingsCard x:Name="CycleCard" Header="Cycle through all programs" Description="Otherwise switch between the default program and off">
+                        <ToggleSwitch x:Name="KeyCycleAll" Toggled="OnChanged" />
+                    </tk:SettingsCard>
+                    <tk:SettingsCard x:Name="ShowFirstCard" Header="Show the window on the first press" Description="Only switch programs while the window is open">
+                        <ToggleSwitch x:Name="KeyShowFirst" Toggled="OnChanged" />
+                    </tk:SettingsCard>
+                    <tk:SettingsCard x:Name="SilentCard" Header="Switch silently" Description="No notification when the program changes">
+                        <ToggleSwitch x:Name="KeySilent" Toggled="OnChanged" />
+                    </tk:SettingsCard>
+                    <tk:SettingsCard x:Name="CommandCard" Header="Command">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBox x:Name="KeyCmd" PlaceholderText="Program" Width="220" LostFocus="OnChanged" />
+                            <TextBox x:Name="KeyArgs" PlaceholderText="Arguments" Width="160" LostFocus="OnChanged" />
+                            <CheckBox x:Name="KeyMinimized" Content="Minimized" Click="OnChanged" />
+                        </StackPanel>
+                    </tk:SettingsCard>
+                </tk:SettingsExpander.Items>
+            </tk:SettingsExpander>
+
+            <TextBlock Text="Tray and window" Style="{StaticResource SectionHeader}" />
+            <tk:SettingsCard Header="Show temperature in the tray icon">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE9CA;" /></tk:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <CheckBox x:Name="IconBackground" Content="Coloured background" Click="OnIconChanged" />
+                    <ToggleSwitch x:Name="DynamicIcon" Toggled="OnIconChanged" />
+                </StackPanel>
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Keep the window on top">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE718;" /></tk:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="StayOnTop" Toggled="OnChanged" />
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Closing the window exits the app" Description="Otherwise it keeps running in the tray">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8BB;" /></tk:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="CloseExits" Toggled="OnChanged" />
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Notification duration" Description="Seconds; 0 turns notifications off">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xEA8F;" /></tk:SettingsCard.HeaderIcon>
+                <NumberBox x:Name="TipDuration" Minimum="0" Maximum="120" Width="120" SpinButtonPlacementMode="Compact" ValueChanged="OnNumberChanged" />
+            </tk:SettingsCard>
+
+            <TextBlock Text="Update intervals" Style="{StaticResource SectionHeader}" />
+            <tk:SettingsCard Header="Window readings" Description="Seconds between sensor updates while the window is open">
+                <NumberBox x:Name="MonitorInterval" Minimum="1" Maximum="60" Width="120" SpinButtonPlacementMode="Compact" ValueChanged="OnNumberChanged" />
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Tray icon" Description="Seconds between updates while in the tray">
+                <NumberBox x:Name="IconInterval" Minimum="1" Maximum="60" Width="120" SpinButtonPlacementMode="Compact" ValueChanged="OnNumberChanged" />
+            </tk:SettingsCard>
+            <tk:SettingsCard Header="Fan program" Description="Seconds between fan program adjustments">
+                <NumberBox x:Name="ProgramInterval" Minimum="1" Maximum="120" Width="120" SpinButtonPlacementMode="Compact" ValueChanged="OnNumberChanged" />
+            </tk:SettingsCard>
+
+            <TextBlock Text="Files" Style="{StaticResource SectionHeader}" />
+            <tk:SettingsCard Header="Configuration file" x:Name="ConfigCard" IsClickEnabled="True" Click="OnOpenFolder">
+                <tk:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE713;" /></tk:SettingsCard.HeaderIcon>
+            </tk:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

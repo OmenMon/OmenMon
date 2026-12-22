@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OmenMon.WinUI.Pages.ProfilesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel Style="{StaticResource PageStack}">
+
+            <StackPanel Spacing="2">
+                <TextBlock Text="Profiles" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="A profile sets the thermal mode, fans, GPU power, CPU power plan, keyboard and display in one go. OmenMon picks one for you: your manual choice first, then a running game, then the schedule." />
+            </StackPanel>
+
+            <!-- What is active now -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="48" Height="48" CornerRadius="24" Background="{ThemeResource AccentFillColorDefaultBrush}">
+                        <FontIcon x:Name="ActiveGlyph" Glyph="&#xE945;" FontSize="22" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="ActiveName" Text="No profile" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock x:Name="ActiveReason" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button x:Name="AutoButton" Grid.Column="2" Content="Back to automatic" VerticalAlignment="Center" Click="OnAutomatic" />
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Switch now" Style="{StaticResource SectionHeader}" />
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,-10,0,0"
+                       Text="A manual choice holds until a game starts or closes, or the schedule moves to the next rule." />
+            <VariableSizedWrapGrid x:Name="QuickGrid" Orientation="Horizontal" ItemWidth="220" ItemHeight="84" />
+
+            <!-- Schedule -->
+            <TextBlock Text="Schedule" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="16">
+                    <Grid ColumnSpacing="24" RowSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Use the schedule" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                       Text="Rules are checked from the top; the first one that matches wins. A running game always wins over the schedule." />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="ScheduleSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnScheduleChanged" />
+
+                        <StackPanel Grid.Row="1">
+                            <TextBlock Text="Outside the schedule" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Style="{StaticResource Caption}" Text="When no rule matches, e.g. evenings and weekends" />
+                        </StackPanel>
+                        <ComboBox x:Name="DefaultPicker" Grid.Row="1" Grid.Column="1" MinWidth="200" SelectionChanged="OnScheduleChanged" />
+                    </Grid>
+                    <StackPanel x:Name="RuleList" Spacing="8" />
+                    <Button Click="OnAddRule" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE710;" FontSize="12" />
+                            <TextBlock Text="Add rule" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Profile editor -->
+            <TextBlock Text="Edit profiles" Style="{StaticResource SectionHeader}" />
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,-10,0,0"
+                       Text="Changes are saved right away and applied at once if the profile is active. 'Leave' keeps whatever is set now." />
+            <StackPanel x:Name="ProfileList" Spacing="8" />
+            <Button Click="OnAddProfile" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE710;" FontSize="12" />
+                    <TextBlock Text="Add profile" />
+                </StackPanel>
+            </Button>
+
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0">
+                <Run Text="Saved in" />
+                <Run x:Name="FileRun" />
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
