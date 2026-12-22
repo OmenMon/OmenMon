@@ -30,10 +30,18 @@ namespace OmenMon.Hardware.Ec {
                         new MutexAccessRule(
                             new SecurityIdentifier(WellKnownSidType.WorldSid, null),
                             MutexRights.FullControl, AccessControlType.Allow));
+#if OMENMON_CORE
+                    return MutexAcl.Create(false, name, out _, security);
+#else
                     return new Mutex(false, name, out _, security);
+#endif
                 } catch(UnauthorizedAccessException) {
                     try {
+#if OMENMON_CORE
+                        return MutexAcl.OpenExisting(name, MutexRights.Synchronize);
+#else
                         return Mutex.OpenExisting(name, MutexRights.Synchronize);
+#endif
                     } catch {
                     }
                 }

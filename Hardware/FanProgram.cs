@@ -240,6 +240,10 @@ namespace OmenMon.Hardware.Platform {
             byte temperature = Platform.GetMaxTemperature(true);
             byte level = GetTemperatureLevel(temperature);
             byte[] fans = GetFanLevel(level);
+#if OMENMON_CORE
+            if(Config.FanProgramSmooth)
+                fans = GetSmoothFanLevel(temperature, level, fans);
+#endif
 
             // Note: the above could all be accomplished with
             // a single nested call, except we also want to report
@@ -278,6 +282,25 @@ namespace OmenMon.Hardware.Platform {
             return Config.FanProgram[this.Name].Level[level];
 
         }
+
+#if OMENMON_CORE
+        // Interpolates linearly towards the next point. A fan that is off (0)
+        // at either end stays at the step value, so it never spins below its minimum
+        private byte[] GetSmoothFanLevel(byte temperature, byte level, byte[] fans) {
+            int index = this.Levels.IndexOf(level);
+            if(index < 0 || index + 1 >= this.Levels.Count || temperature <= level)
+                return fans;
+            byte next = this.Levels[index + 1];
+            byte[] upper = GetFanLevel(next);
+            double t = (double) (temperature - level) / (next - level);
+            byte[] result = new byte[fans.Length];
+            for(int i = 0; i < fans.Length; i++)
+                result[i] = fans[i] == 0 || i >= upper.Length || upper[i] == 0
+                    ? fans[i]
+                    : (byte) Math.Round(fans[i] + (upper[i] - fans[i]) * t);
+            return result;
+        }
+#endif
 
         // Obtains the program level for the given temperature
         private byte GetTemperatureLevel(byte temperature) {

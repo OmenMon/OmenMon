@@ -3,7 +3,12 @@
      //  https://omenmon.github.io/
 
 using System;
+#if OMENMON_CORE
+// PawnIO replaces the WinRing0 driver (CVE-2020-14979) in the .NET 10 build
+using Ring0 = OmenMon.PawnIo.PawnIoPort;
+#else
 using OmenMon.Driver;
+#endif
 using OmenMon.Library;
 
 namespace OmenMon.Hardware.Ec {

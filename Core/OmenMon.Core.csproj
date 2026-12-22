@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Hardware, BIOS, Embedded Controller, configuration and OS helpers,
+       shared by the WinUI front-end and the console tool.
+       The source files stay in their original folders so that the
+       upstream WinForms project keeps building from the same tree. -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>OmenMon.Core</AssemblyName>
+    <RootNamespace>OmenMon</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);OMENMON_CORE</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Product>OmenMon</Product><Company>OmenMon</Company><Copyright>© 2023-2024 Piotr Szczepański</Copyright>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB1054;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="PawnIo\*.cs" />
+    <Compile Include="..\External\*.cs" Link="Shared\External\%(Filename)%(Extension)" />
+    <Compile Include="..\Hardware\*.cs" Link="Shared\Hardware\%(Filename)%(Extension)" />
+    <Compile Include="..\Library\*.cs" Link="Shared\Library\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="PawnIo\*.bin" LogicalName="OmenMon.PawnIo.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Management.Infrastructure" Version="3.0.0" />
+  </ItemGroup>
+
+</Project>

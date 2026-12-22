@@ -336,6 +336,11 @@ namespace OmenMon.Library.Locale {
                 ["ErrEcInit"] = "Failed to initialize the embedded controller",
                 ["ErrEcLock"] = "Failed to acquire embedded controller exclusive lock",
                 ["ErrEcNull"] = "Failed to instantiate the embedded controller",
+#if OMENMON_CORE
+                ["ErrPawnIoMissing"] = "The PawnIO driver is not installed (https://pawnio.eu/)",
+                ["ErrPawnIoOpen"] = "Failed to open the PawnIO driver",
+                ["ErrPawnIoLoad"] = "Failed to load the PawnIO embedded controller module",
+#endif
                 ["ErrFileSave"] = "Failed to save the file",
                 ["ErrLocaleNull"] = "Failed to instantiate the localizable message system",
                 ["ErrLocaleLoad"] = "Failed to load localizable messages from the external file",

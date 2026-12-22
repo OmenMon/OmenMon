@@ -5,7 +5,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+#if !OMENMON_CORE
 using System.Windows.Forms;
+#endif
 
 namespace OmenMon.Library {
 
