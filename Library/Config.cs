@@ -7,7 +7,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+#if !OMENMON_CORE
 using System.Windows.Forms;
+#endif
 using System.Text;
 using System.Xml;
 using OmenMon.Hardware.Bios;
@@ -39,7 +41,12 @@ namespace OmenMon.Library {
                 try {
 
                     // Establish where to look for the XML configuration file
+#if OMENMON_CORE
+                    // Shared by OmenMon.exe and OmenMonCli.exe
+                    FilePath = Path.Combine(Path.GetDirectoryName(AppFile), "OmenMon.xml");
+#else
                     FilePath = Path.ChangeExtension(AppFile, ".xml");
+#endif
 
                 } catch { }
 
@@ -193,6 +200,10 @@ namespace OmenMon.Library {
 
                     if(GetBool(xml, XmlPrefix + "FanProgramModeCheckFirst", out flag))
                         FanProgramModeCheckFirst = flag;
+#if OMENMON_CORE
+                    if(GetBool(xml, XmlPrefix + "FanProgramSmooth", out flag))
+                        FanProgramSmooth = flag;
+#endif
 
                     if(GetBool(xml, XmlPrefix + "FanProgramSuspend", out flag))
                         FanProgramSuspend = flag;
@@ -223,6 +234,9 @@ namespace OmenMon.Library {
 
                     if(GetWord(xml, XmlPrefix + "GuiTipDuration", out value))
                         GuiTipDuration = value;
+
+                    KbdColorLast =
+                        GetString(xml, XmlPrefix + "KbdColorLast");
 
                     if(GetBool(xml, XmlPrefix + "KeyToggleFanProgram", out flag))
                         KeyToggleFanProgram = flag;
@@ -460,6 +474,9 @@ namespace OmenMon.Library {
                     SetString(xml, XmlPrefix + "FanProgramDefault", FanProgramDefault);
                     SetString(xml, XmlPrefix + "FanProgramDefaultAlt", FanProgramDefaultAlt);
                     SetBool(xml, XmlPrefix + "FanProgramModeCheckFirst", FanProgramModeCheckFirst);
+#if OMENMON_CORE
+                    SetBool(xml, XmlPrefix + "FanProgramSmooth", FanProgramSmooth);
+#endif
                     SetBool(xml, XmlPrefix + "FanProgramSuspend", FanProgramSuspend);
 
                     // Fan programs (again, so that the settings are
@@ -521,6 +538,7 @@ namespace OmenMon.Library {
                     SetBool(xml, XmlPrefix + "GuiStayOnTop", GuiStayOnTop);
                     SetUInt(xml, XmlPrefix + "GuiSysInfoFontSize", (uint) GuiSysInfoFontSize);
                     SetUInt(xml, XmlPrefix + "GuiTipDuration", (uint) GuiTipDuration);
+                    SetString(xml, XmlPrefix + "KbdColorLast", KbdColorLast);
                     SetBool(xml, XmlPrefixKeyCustomAction + "Enabled", KeyCustomActionEnabled);
                     SetString(xml, XmlPrefixKeyCustomAction + "ExecCmd", KeyCustomActionExecCmd);
                     SetString(xml, XmlPrefixKeyCustomAction + "ExecArgs", KeyCustomActionExecArgs);

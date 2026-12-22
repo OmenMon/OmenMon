@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OmenMon.WinUI.Pages.ProgramsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel Style="{StaticResource PageStack}">
+
+            <StackPanel Spacing="2">
+                <TextBlock Text="Fan programs" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource PageSubtitle}"
+                           Text="A fan program maps the hottest temperature to a fan speed for each fan. Levels are in hundreds of rpm (30 = 3000 rpm); 0 lets that fan stop." />
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnSpacing="24" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="On AC power" VerticalAlignment="Center" />
+                    <ComboBox x:Name="DefaultProgram" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="OnDefaultsChanged" />
+                    <TextBlock Text="On battery" Grid.Column="2" VerticalAlignment="Center" />
+                    <ComboBox x:Name="BatteryProgram" Grid.Column="3" HorizontalAlignment="Stretch" SelectionChanged="OnDefaultsChanged" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                               Text="Started when OmenMon starts (if 'Apply settings on startup' is on) and when the power source changes." />
+                </Grid>
+            </Border>
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="240" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Program list -->
+                <Border Style="{StaticResource Card}" Padding="8" VerticalAlignment="Top">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="EmptyText" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="8,8,8,0"
+                                   Text="No fan programs yet. Press + to create one." />
+                        <ListView x:Name="ProgramList" SelectionMode="Single" SelectionChanged="OnProgramSelected" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,0,8,8">
+                            <Button Click="OnAddProgram" ToolTipService.ToolTip="New program">
+                                <FontIcon Glyph="&#xE710;" FontSize="14" />
+                            </Button>
+                            <Button Click="OnDuplicateProgram" ToolTipService.ToolTip="Duplicate">
+                                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                            </Button>
+                            <Button x:Name="DeleteButton" Click="OnDeleteProgram" ToolTipService.ToolTip="Delete">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Editor -->
+                <Border x:Name="Editor" Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel Spacing="16">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ProgramName" Header="Name" />
+                            <ComboBox x:Name="ProgramMode" Grid.Column="1" Header="Thermal policy" HorizontalAlignment="Stretch">
+                                <x:String>Default</x:String>
+                                <x:String>Performance</x:String>
+                                <x:String>Cool</x:String>
+                            </ComboBox>
+                            <ComboBox x:Name="ProgramGpu" Grid.Column="2" Header="GPU power" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="Base (TGP only)" Tag="Minimum" />
+                                <ComboBoxItem Content="Extra (custom TGP)" Tag="Medium" />
+                                <ComboBoxItem Content="Extra + Dynamic Boost" Tag="Maximum" />
+                            </ComboBox>
+                        </Grid>
+
+                        <!-- Curve editor -->
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Edit" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                <RadioButton x:Name="EditBoth" Content="Both fans" GroupName="curve" MinWidth="0" Checked="OnEditTargetChanged" />
+                                <RadioButton x:Name="EditCpu" Content="CPU fan" GroupName="curve" MinWidth="0" Margin="12,0,0,0" Checked="OnEditTargetChanged" />
+                                <RadioButton x:Name="EditGpu" Content="GPU fan" GroupName="curve" MinWidth="0" Margin="12,0,0,0" Checked="OnEditTargetChanged" />
+                            </StackPanel>
+                            <ToggleSwitch x:Name="SmoothSwitch" Grid.Column="2" OnContent="Smooth curve" OffContent="Steps" MinWidth="0" Toggled="OnSmoothToggled"
+                                          ToolTipService.ToolTip="Smooth: the speed rises gradually between points. Steps: each speed holds until the next point." />
+                        </Grid>
+
+                        <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8">
+                            <Grid>
+                                <Canvas x:Name="Chart" Height="300" Background="Transparent"
+                                        SizeChanged="OnChartSizeChanged"
+                                        PointerPressed="OnChartPressed" PointerMoved="OnChartMoved"
+                                        PointerReleased="OnChartReleased" PointerCaptureLost="OnChartReleased" PointerExited="OnChartExited" />
+                                <TextBlock x:Name="HoverText" Style="{StaticResource Caption}" Margin="40,0,0,0"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+                                <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Rectangle Width="14" Height="3" Fill="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="CPU fan" Style="{StaticResource Caption}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Rectangle Width="14" Height="3" Fill="{StaticResource TempWarmBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="GPU fan" Style="{StaticResource Caption}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Rectangle Width="2" Height="12" Fill="{StaticResource TempHotBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Now" Style="{StaticResource Caption}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,-8,0,0"
+                                   Text="Drag a point to move it. Click an empty spot to add a point, right-click a point to remove it. The fans follow the hottest sensor ticked on the Dashboard (CPU or GPU). Speed is in rpm; fans can't spin slower than about 2000 rpm, so lower values mean off." />
+
+                        <!-- Exact values -->
+                        <Expander Header="Exact values" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="40" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="From °C" Style="{StaticResource Caption}" />
+                                    <TextBlock Text="CPU fan (×100 rpm)" Grid.Column="1" Style="{StaticResource Caption}" />
+                                    <TextBlock Text="GPU fan (×100 rpm)" Grid.Column="2" Style="{StaticResource Caption}" />
+                                </Grid>
+                                <StackPanel x:Name="LevelRows" Spacing="6" Margin="0,-6,0,0" />
+                                <Button Click="OnAddLevel">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE710;" FontSize="12" />
+                                        <TextBlock Text="Add point" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Expander>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button Content="Save" Style="{StaticResource AccentButtonStyle}" Click="OnSave" MinWidth="120" />
+                            <Button Content="Save and run" Click="OnSaveAndRun" />
+                            <Button Content="Revert" Click="OnRevert" />
+                            <TextBlock x:Name="SaveStatus" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

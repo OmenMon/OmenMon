@@ -4,7 +4,9 @@
 
 using System;
 using System.Collections.Generic;
+#if !OMENMON_CORE
 using System.Windows.Forms;
+#endif
 using OmenMon.Hardware.Bios;
 using OmenMon.Library;
 
@@ -112,8 +114,23 @@ namespace OmenMon.Hardware.Platform {
         // Checks if the system is running with full power
         // (AC power check now, can extend to smart AC adapter status)
         public bool IsFullPower() {
+#if OMENMON_CORE
+            return GetSystemPowerStatus(out SystemPowerStatus s) && s.ACLineStatus == 1;
+#else
             return SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online;
+#endif
         }
+
+#if OMENMON_CORE
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct SystemPowerStatus {
+            public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag;
+            public int BatteryLifeTime, BatteryFullLifeTime;
+        }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetSystemPowerStatus(out SystemPowerStatus status);
+#endif
 
         // Retrieves the smart AC adapter status
         public BiosData.AdapterStatus GetAdapterStatus() {

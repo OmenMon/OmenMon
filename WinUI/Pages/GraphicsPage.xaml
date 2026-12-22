@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OmenMon.WinUI.Pages.GraphicsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Style="{StaticResource PageScroll}">
+        <StackPanel Style="{StaticResource PageStack}">
+
+            <StackPanel Spacing="2">
+                <TextBlock Text="Graphics &amp; display" Style="{StaticResource PageTitle}" />
+                <TextBlock x:Name="GpuSummary" Style="{StaticResource PageSubtitle}" Text="Reading GPU state…" />
+            </StackPanel>
+
+            <!-- GPU mode -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Graphics mode" Style="{StaticResource CardTitle}" Margin="0" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                               Text="Hybrid/Optimus uses the integrated GPU for the desktop and saves battery. Discrete routes everything through the GeForce: best for games, needs a restart." />
+                    <RadioButtons x:Name="GpuMode" MaxColumns="2" SelectionChanged="OnGpuModeChanged">
+                        <RadioButton x:Name="GpuModeHybrid" Content="Hybrid / Optimus" />
+                        <RadioButton x:Name="GpuModeDiscrete" Content="Discrete only" />
+                    </RadioButtons>
+                    <InfoBar x:Name="RebootBar" Severity="Warning" IsClosable="True" IsOpen="False"
+                             Title="Restart needed" Message="The new graphics mode takes effect after a restart.">
+                        <InfoBar.ActionButton>
+                            <Button Content="Restart now" Click="OnRestart" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                </StackPanel>
+            </Border>
+
+            <!-- GPU power -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="GPU power" Style="{StaticResource CardTitle}" Margin="0" />
+                    <RadioButtons x:Name="GpuPower" MaxColumns="3" SelectionChanged="OnGpuPowerChanged">
+                        <RadioButton Content="Base" Tag="Minimum" ToolTipService.ToolTip="Base total graphics power only" />
+                        <RadioButton Content="Extra" Tag="Medium" ToolTipService.ToolTip="Custom total graphics power" />
+                        <RadioButton Content="Extra + Dynamic Boost" Tag="Maximum" ToolTipService.ToolTip="Custom TGP and processing power AI boost" />
+                    </RadioButtons>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Apply on startup" />
+                            <TextBlock Style="{StaticResource Caption}" Text="Used when 'Apply settings on startup' is on" />
+                        </StackPanel>
+                        <ComboBox x:Name="GpuPowerDefault" Grid.Column="1" MinWidth="200" SelectionChanged="OnGpuPowerDefaultChanged">
+                            <ComboBoxItem Content="Base" Tag="Minimum" />
+                            <ComboBoxItem Content="Extra" Tag="Medium" />
+                            <ComboBoxItem Content="Extra + Dynamic Boost" Tag="Maximum" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Display -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Display" Style="{StaticResource CardTitle}" Margin="0" />
+                    <TextBlock x:Name="RefreshNow" Style="{StaticResource Caption}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <NumberBox x:Name="RefreshHigh" Header="High refresh rate (Hz)" Minimum="30" Maximum="500" Width="180" SpinButtonPlacementMode="Compact" />
+                        <Button Content="Switch" VerticalAlignment="Bottom" Click="OnRefreshHigh" />
+                        <NumberBox x:Name="RefreshLow" Header="Standard refresh rate (Hz)" Minimum="30" Maximum="500" Width="180" Margin="16,0,0,0" SpinButtonPlacementMode="Compact" />
+                        <Button Content="Switch" VerticalAlignment="Bottom" Click="OnRefreshLow" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                        <Button Click="OnDisplayOff">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE7E8;" FontSize="14" />
+                                <TextBlock Text="Turn display off" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnReloadColor">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE790;" FontSize="14" />
+                                <TextBlock Text="Reload colour profile" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="DisplayStatus" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Advanced Optimus fix -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Advanced Optimus fix" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                   Text="After switching to the discrete GPU through Advanced Optimus, reload the colour profile, restart Explorer and the NVIDIA display service once, to fix stutter and a missing colour profile." />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="MuxSwitch" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="OnMuxToggled" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

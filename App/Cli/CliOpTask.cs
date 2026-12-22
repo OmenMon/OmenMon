@@ -4,7 +4,11 @@
 
 using System;
 using System.Diagnostics;
+#if OMENMON_CORE
+using System.IO;
+#else
 using OmenMon.AppGui;
+#endif
 using OmenMon.Library;
 
 namespace OmenMon.AppCli {
@@ -40,6 +44,23 @@ namespace OmenMon.AppCli {
                 case Config.TaskId.Gui: // The application is starting during boot
                 case Config.TaskId.Key: // Responding to the Omen Key being pressed
 
+#if OMENMON_CORE
+                    // Hand the task over to the GUI executable located alongside;
+                    // it handles the argument itself (single-instance redirected)
+                    try {
+                        Process gui = new Process();
+                        gui.StartInfo.Environment.Add(Config.EnvVarSelfName, taskId == Config.TaskId.Gui ?
+                                Config.EnvVarSelfValueGui : Config.EnvVarSelfValueKey);
+                        gui.StartInfo.FileName = Path.Combine(Path.GetDirectoryName(Config.AppFile), Config.AppName + ".exe");
+                        gui.StartInfo.Arguments = "-Run " + taskId.ToString();
+                        gui.StartInfo.UseShellExecute = false; // Required for environment change
+                        gui.StartInfo.WindowStyle = taskId == Config.TaskId.Gui ?
+                            ProcessWindowStyle.Minimized : ProcessWindowStyle.Normal;
+                        gui.Start();
+                    } catch {
+                        App.Exit(Config.ExitStatus.ErrorTask);
+                    }
+#else
                     // Start the OmenMon GUI if not running
                     if(Process.GetProcessesByName(Config.AppName).Length == 1) {
                         Process gui = new Process();
@@ -58,6 +79,7 @@ namespace OmenMon.AppCli {
                         Gui.MessageId,
                         taskId == Config.TaskId.Gui ?
                             Gui.MessageParam.Gui : Gui.MessageParam.Key);
+#endif
                     break;
 
                 case Config.TaskId.Mux: // Apply the Advanced Optimus bug fix

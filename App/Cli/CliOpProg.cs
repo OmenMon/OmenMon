@@ -5,7 +5,9 @@
 using System;
 using System.Diagnostics;
 using System.Threading;
+#if !OMENMON_CORE
 using OmenMon.AppGui;
+#endif
 using OmenMon.Hardware.Platform;
 using OmenMon.Library;
 

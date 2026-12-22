@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<a1:assembly manifestVersion="1.0"
+    xmlns:a1="urn:schemas-microsoft-com:asm.v1"
+    xmlns:a2="urn:schemas-microsoft-com:asm.v2"
+    xmlns:a3="urn:schemas-microsoft-com:asm.v3"
+    xmlns:c1="urn:schemas-microsoft-com:compatibility.v1">
+
+    <!--
+
+      //\   OmenMon: Hardware Monitoring & Control Utility
+     //  \  Copyright © 2023 Piotr Szczepański * License: GPL3
+         //  https://omenmon.github.io/
+
+    -->
+
+    <a1:assemblyIdentity version="1.0.0.0" name="OmenMonCli.app"/>
+
+    <!-- Windows Version Compatibility -->
+    <c1:compatibility>
+        <c1:application>
+            <!-- Windows 10 & 11 -->
+            <c1:supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
+        </c1:application>
+    </c1:compatibility>
+
+    <!-- Administrative Privilege Requirement -->
+    <a2:trustInfo>
+        <a2:security>
+            <a3:requestedPrivileges>
+                <a3:requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+            </a3:requestedPrivileges>
+        </a2:security>
+    </a2:trustInfo>
+
+</a1:assembly>

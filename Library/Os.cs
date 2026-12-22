@@ -9,7 +9,9 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
+#if !OMENMON_CORE
 using System.Windows.Forms;
+#endif
 using Microsoft.Win32;
 using OmenMon.External;
 
@@ -343,6 +345,44 @@ namespace OmenMon.Library {
 
         }
 
+        // Returns the executable path of a scheduled task's first action,
+        // or null if the task does not exist or does not run a program
+        public static string GetTaskCommand(string folderName, string taskName) {
+
+            // Set up a Task Service instance and connect to it
+            TaskSchd.ITaskService service = (TaskSchd.ITaskService) new TaskSchd.TaskSchedulerClass();
+            service.Connect();
+
+            // Open the specified task folder
+            TaskSchd.ITaskFolder folder = service.GetFolder(folderName);
+
+            try {
+
+                TaskSchd.IRegisteredTask task = folder.GetTask(taskName);
+                TaskSchd.ITaskDefinition definition = task.Definition;
+                TaskSchd.IActionCollection actions = definition.Actions;
+                try {
+                    return actions.Count > 0 && actions[1] is TaskSchd.IExecAction action ? action.Path : null;
+                } finally {
+                    Marshal.ReleaseComObject(actions);
+                    Marshal.ReleaseComObject(definition);
+                    Marshal.ReleaseComObject(task);
+                }
+
+            } catch {
+
+                return null;
+
+            } finally {
+
+                // Release the COM objects
+                Marshal.ReleaseComObject(folder);
+                Marshal.ReleaseComObject(service);
+
+            }
+
+        }
+
         // Checks if a scheduled task exists
         public static bool HasTask(string folderName, string taskName) {
 
@@ -407,6 +447,7 @@ namespace OmenMon.Library {
         // Maximum notification icon tooltip text length
         public const int NOTIFY_ICON_TEXT_MAXLEN = 128;
 
+#if !OMENMON_CORE
         // Sets the text of the notification icon bypassing the 64-character limit
         public static void SetNotifyIconText(NotifyIcon icon, string text) {
 
@@ -427,6 +468,7 @@ namespace OmenMon.Library {
                     .Invoke(icon, new object[] { true });
 
         }
+#endif
 #endregion
 
     }

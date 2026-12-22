@@ -6,7 +6,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+#if !OMENMON_CORE
 using System.Windows.Forms;
+#endif
 using OmenMon.Hardware.Bios;
 using OmenMon.Hardware.Ec;
 using OmenMon.Hardware.Platform;
@@ -20,8 +22,13 @@ namespace OmenMon.Library {
 
         // Application metadata
         public static string AppFile = Process.GetCurrentProcess().MainModule.FileName;
+#if OMENMON_CORE
+        public static string AppName = "OmenMon";
+        public static string AppVersion = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0";
+#else
         public static string AppName = typeof(App).Assembly.GetName().Name;
         public static string AppVersion = Application.ProductVersion;
+#endif
         public static int AppProcessId = Process.GetCurrentProcess().Id;
         public const string AppHomepageLink = "https://omenmon.github.io/";
 
@@ -106,6 +113,12 @@ namespace OmenMon.Library {
         // before setting it (using a BIOS WMI call) when a fan program is running
         public static bool FanProgramModeCheckFirst = false;
 
+#if OMENMON_CORE
+        // Interpolate the fan level linearly between program points
+        // instead of holding each level until the next temperature point
+        public static bool FanProgramSmooth = true;
+#endif
+
         // If true, fan program will be suspended whenever the system enters low-power mode
         // such as sleep, standby or hibernation, to be automatically re-enabled upon resume
         public static bool FanProgramSuspend = true;
@@ -118,6 +131,10 @@ namespace OmenMon.Library {
 
         // Default GPU power setting, which might be loaded on startup
         public static string GpuPowerDefault = "Maximum";
+
+        // Last keyboard color applied, restored on startup and resume
+        // Format as for -Bios Color=<Param>; unset means leave the BIOS value alone
+        public static string KbdColorLast = "";
 
         // Interval between applying the GPU power settings again
         // (repeated, since they don't always take effect the first time)

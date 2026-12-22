@@ -4,3 +4,7 @@
 # Build Output
 Bin/
 Obj/
+
+# Non-GPL resources (fetched from github.com/OmenMon/Resources, see Resources/README.md)
+Resources/*
+!Resources/README.md
