@@ -20,7 +20,9 @@ namespace OmenMon.AppCli {
         public static bool IsInitialized { get; private set; }
         public static bool IsPowerShell { get; private set; }
 
+#if !OMENMON_CORE
         private static ConsoleColor OriginalBackgroundColor;
+#endif
 
         // Portable Executable (PE) Common Object File Format (COFF) header constants
         private const UInt16 IMAGE_OPTIONAL_HEADER_SUBSYSTEM = 0x00DC;
@@ -64,6 +66,24 @@ namespace OmenMon.AppCli {
 #endregion
 
 #region Initialization & Termination Methods
+#if OMENMON_CORE
+        // Built as a native console application: the console is already
+        // attached, so there is nothing to attach, relaunch or release
+
+        public static void Initialize() {
+            IsInitialized = true;
+        }
+
+        public static void Close() {
+            IsInitialized = false;
+        }
+
+        public static void Relaunch(string[] args) {
+        }
+
+        public static void RestorePrompt() {
+        }
+#else
         // Enables a Windows Forms (GUI) app
         // to work with console (with some caveats)
         public static void Initialize() {
@@ -166,6 +186,7 @@ namespace OmenMon.AppCli {
             }
 
         }
+#endif
 #endregion
 
 #region Output Methods - General
